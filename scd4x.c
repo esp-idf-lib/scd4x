@@ -337,7 +337,11 @@ esp_err_t scd4x_perform_self_test(i2c_dev_t *dev, bool *malfunction)
 {
     CHECK_ARG(malfunction);
 
-    return execute_cmd(dev, CMD_PERFORM_SELF_TEST, 10000, NULL, 0, (uint16_t *)malfunction, 1);
+    uint16_t status;
+    CHECK(execute_cmd(dev, CMD_PERFORM_SELF_TEST, 10000, NULL, 0, &status, 1));
+    *malfunction = status != 0;
+
+    return ESP_OK;
 }
 
 esp_err_t scd4x_perform_factory_reset(i2c_dev_t *dev)
